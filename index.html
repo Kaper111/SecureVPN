@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SecureWave — быстрый и защищённый VPN для ваших устройств.">
+  <title>SecureWave — VPN без границ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#080d18;--panel:#101a2b;--panel2:#142238;--text:#f5f8ff;--muted:#9eacc2;--line:rgba(255,255,255,.1);--cyan:#58e1d1;--blue:#7c8cff;--green:#a5f3d1}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;line-height:1.55;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 75% 5%,rgba(80,117,255,.18),transparent 36%),radial-gradient(ellipse at 12% 35%,rgba(54,220,193,.10),transparent 30%)}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 44px));margin:auto}
+    header{height:82px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:rgba(8,13,24,.72);backdrop-filter:blur(18px);position:sticky;top:0;z-index:10}
+    nav{display:flex;align-items:center;justify-content:space-between;width:100%}.brand{display:flex;align-items:center;gap:11px;font:800 21px Manrope,sans-serif;letter-spacing:-.7px}
+    .logo{width:35px;height:35px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),#6688ff);display:grid;place-items:center;color:#07121e;font-weight:900;box-shadow:0 5px 24px #58e1d144}
+    .navlinks{display:flex;gap:32px;color:var(--muted);font-size:14px}.navlinks a:hover{color:white}.navright{display:flex;align-items:center;gap:20px}
+    .login{font-size:14px;color:#dce5f4}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 19px;border-radius:12px;background:linear-gradient(110deg,var(--cyan),#83a2ff);color:#07131e;font-weight:800;font-size:14px;border:0;cursor:pointer;box-shadow:0 8px 28px #58e1d12b;transition:.2s}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #58e1d14a}.btn.secondary{background:rgba(255,255,255,.06);border:1px solid var(--line);color:white;box-shadow:none}
+    .hero{padding:94px 0 82px;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:55px;min-height:600px}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--green);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:8px 12px;border:1px solid #58e1d133;border-radius:30px;background:#58e1d10b}
+    .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+    h1,h2,h3,p{margin-top:0}h1{font:800 clamp(43px,5.4vw,68px)/1.06 Manrope,sans-serif;letter-spacing:-3.2px;margin:25px 0 22px}h1 span{background:linear-gradient(100deg,var(--cyan),#91a2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{font-size:17px;color:var(--muted);max-width:510px;line-height:1.75;margin-bottom:30px}.hero-actions{display:flex;gap:13px;flex-wrap:wrap}.micro{margin-top:22px;color:#71819a;font-size:12px}
+    .visual{position:relative;min-height:410px;display:grid;place-items:center}.orb{position:absolute;width:330px;height:330px;border-radius:50%;background:linear-gradient(135deg,#58e1d122,#7c8cff22);filter:blur(3px);box-shadow:0 0 100px #617dff22}
+    .glass{position:relative;width:min(100%,410px);padding:25px;border:1px solid #ffffff20;border-radius:25px;background:linear-gradient(145deg,#17263dcc,#0d1728e8);backdrop-filter:blur(20px);box-shadow:0 30px 90px #0008;transform:rotate(-3deg)}
+    .glass-top{display:flex;justify-content:space-between;align-items:center;color:#b9c8dd;font-size:12px}.status{color:var(--green);display:flex;gap:7px;align-items:center}.shield{width:105px;height:115px;margin:32px auto 20px;display:grid;place-items:center;position:relative}
+    .shield:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#58e1d1,#718cff);clip-path:polygon(50% 0,92% 17%,86% 68%,50% 100%,14% 68%,8% 17%);filter:drop-shadow(0 0 25px #58e1d177)}
+    .shield svg{z-index:1;width:46px;height:46px}.connected{text-align:center;font:700 23px Manrope}.sub{text-align:center;color:var(--muted);font-size:12px;margin-top:5px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:27px}.stat{padding:12px 8px;background:#ffffff08;border:1px solid var(--line);border-radius:12px;text-align:center}.stat b{display:block;font-size:15px}.stat small{color:#8292aa;font-size:10px}
+    .float{position:absolute;padding:12px 15px;border:1px solid var(--line);border-radius:14px;background:#142238e8;box-shadow:0 12px 30px #0005;font-size:12px;color:#dce8f7}.float.one{top:35px;right:-5px}.float.two{bottom:28px;left:-18px}.float b{color:var(--green)}
+    section{padding:76px 0}.section-head{text-align:center;max-width:650px;margin:0 auto 42px}.kicker{color:var(--cyan);font-size:12px;text-transform:uppercase;letter-spacing:1.7px;font-weight:800}.section-head h2{font:800 clamp(30px,4vw,43px)/1.15 Manrope;letter-spacing:-1.7px;margin:12px 0}.section-head p{color:var(--muted);margin:0}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature,.plan,.faq-item{border:1px solid var(--line);background:linear-gradient(145deg,#121e30,#0d1726);border-radius:18px}
+    .feature{padding:25px}.ficon{width:43px;height:43px;border-radius:13px;background:#58e1d119;color:var(--cyan);display:grid;place-items:center;font-size:20px;margin-bottom:20px}.feature h3{font:700 17px Manrope;margin-bottom:9px}.feature p{color:var(--muted);font-size:13px;margin:0;line-height:1.7}
+    .pricing{background:linear-gradient(180deg,transparent,#101a2b66,transparent)}.billing{display:flex;justify-content:center;align-items:center;gap:12px;margin:-15px 0 35px;color:var(--muted);font-size:13px}.switch{border:1px solid var(--line);background:#172438;border-radius:30px;padding:4px;display:flex}.switch button{border:0;border-radius:25px;padding:8px 13px;background:transparent;color:#9eacc2;cursor:pointer;font:600 12px "DM Sans"}.switch button.active{background:linear-gradient(100deg,var(--cyan),#91a2ff);color:#08121d}.save{color:var(--green);font-size:11px}
+    .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}.plan{padding:26px;position:relative}.plan.popular{border-color:#58e1d177;box-shadow:0 0 0 1px #58e1d122,0 22px 55px #0003}.tag{position:absolute;right:18px;top:17px;border-radius:30px;padding:5px 9px;background:#58e1d11c;color:var(--cyan);font-size:10px;font-weight:800}.plan h3{font:700 18px Manrope;margin:0 0 8px}.plan .desc{font-size:12px;color:var(--muted);min-height:38px}.price{font:800 37px Manrope;letter-spacing:-1.5px;margin:20px 0 2px}.price small{font:500 12px "DM Sans";color:var(--muted);letter-spacing:0}.period{font-size:11px;color:#8292aa}.plan ul{padding:18px 0 20px;margin:0;list-style:none;border-top:1px solid var(--line);margin-top:20px}.plan li{font-size:13px;color:#c5d1e2;margin:11px 0;display:flex;gap:10px}.plan li:before{content:"✓";color:var(--green);font-weight:800}.plan .btn{width:100%}
+    .trust{display:flex;justify-content:center;gap:30px;flex-wrap:wrap;color:#8191a9;font-size:12px;margin-top:35px}.trust span{display:flex;align-items:center;gap:7px}
+    .referral{padding-top:55px}.ref-card{position:relative;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center;padding:38px;border:1px solid #58e1d14a;border-radius:24px;background:radial-gradient(ellipse at 85% 20%,#768bff20,transparent 38%),radial-gradient(ellipse at 10% 100%,#58e1d118,transparent 42%),linear-gradient(145deg,#14263a,#0d1728)}
+    .ref-copy h2{font:800 clamp(29px,4vw,42px)/1.13 Manrope;letter-spacing:-1.7px;margin:13px 0}.ref-copy h2 span{color:var(--cyan)}.ref-copy>p{color:var(--muted);font-size:14px;line-height:1.75;max-width:560px}.ref-steps{display:grid;gap:12px;margin:22px 0}.ref-step{display:flex;gap:12px;align-items:flex-start;color:#d8e3f2;font-size:13px}.step-num{flex:0 0 25px;height:25px;border-radius:8px;background:#58e1d11a;border:1px solid #58e1d13b;color:var(--cyan);display:grid;place-items:center;font-size:11px;font-weight:800}.ref-reward{position:relative;padding:28px 22px;border-radius:20px;border:1px solid #ffffff1b;background:#ffffff08;text-align:center}.ref-reward .tiktok{font-size:34px;margin-bottom:8px}.ref-reward .views{font:800 clamp(45px,6vw,67px)/1 Manrope;letter-spacing:-3px;background:linear-gradient(100deg,var(--cyan),#a1afff);-webkit-background-clip:text;background-clip:text;color:transparent}.ref-reward .views-label{color:#aebbd0;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;margin:8px 0 20px}.reward-pill{display:inline-block;padding:11px 16px;border-radius:12px;background:linear-gradient(100deg,var(--cyan),#91a2ff);color:#07131e;font-weight:800;font-size:16px}.ref-note{font-size:11px;color:#8292aa;line-height:1.6;margin:17px 0 0}.ref-terms{margin-top:18px;color:#8191a9;font-size:11px;line-height:1.7}
+    .cta{padding:55px 25px;border:1px solid #58e1d133;border-radius:24px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#58e1d11b,transparent 65%),#101b2c}.cta h2{font:800 34px Manrope;letter-spacing:-1.3px;margin-bottom:12px}.cta p{color:var(--muted);margin-bottom:23px}
+    .faq{max-width:760px;margin:auto}.faq-item{margin:10px 0;overflow:hidden}.faq-q{width:100%;padding:19px 21px;background:none;border:0;color:white;text-align:left;font:700 14px "DM Sans";display:flex;justify-content:space-between;cursor:pointer}.faq-a{display:none;color:var(--muted);font-size:13px;padding:0 21px 19px;line-height:1.7}.faq-item.open .faq-a{display:block}.faq-item.open .plus{transform:rotate(45deg)}.plus{color:var(--cyan);font-size:20px;transition:.2s}
+    footer{border-top:1px solid var(--line);padding:28px 0;color:#7888a0;font-size:12px}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.footlinks{display:flex;gap:20px;flex-wrap:wrap}.footlinks a:hover{color:white}.legal-note{width:100%;margin:0;color:#71819a;font-size:11px;line-height:1.55}
+    .notice{font-size:11px;color:#71819a;text-align:center;margin-top:22px}
+    @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:65px;gap:15px}.visual{min-height:380px}.features,.plans{grid-template-columns:1fr 1fr}.feature:last-child{grid-column:span 2}.navlinks{display:none}.ref-card{grid-template-columns:1fr;gap:25px}}
+    @media(max-width:580px){.wrap{width:min(100% - 30px,1160px)}header{height:70px}.login{display:none}.hero{padding:55px 0 35px}h1{letter-spacing:-2px}.lead{font-size:15px}.visual{min-height:340px}.glass{max-width:350px;padding:20px}.orb{width:260px;height:260px}.float.one{right:0}.float.two{left:0}.features,.plans{grid-template-columns:1fr}.feature:last-child{grid-column:auto}section{padding:58px 0}.section-head{margin-bottom:30px}.cta h2{font-size:27px}.trust{gap:15px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap"><nav>
+    <a class="brand" href="#"><span class="logo">S</span> securewave</a>
+    <div class="navlinks"><a href="#features">Преимущества</a><a href="#pricing">Тарифы</a><a href="#referral">Реферальная программа</a><a href="#faq">FAQ</a></div>
+    <div class="navright"><a class="login" href="#pricing">Личный кабинет</a><a class="btn" href="#pricing">Выбрать тариф <span>↗</span></a></div>
+  </nav></div>
+</header>
+<main>
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow"><span class="pulse"></span> Ваш интернет. Ваши правила.</div>
+      <h1>Свобода в сети.<br><span>Без компромиссов.</span></h1>
+      <p class="lead">Защитите подключение, сохраните приватность и пользуйтесь интернетом без лишних границ — дома, в дороге и в общественных Wi-Fi сетях.</p>
+      <div class="hero-actions"><a class="btn" href="#pricing">Начать пользоваться <span>→</span></a><a class="btn secondary" href="#features">Узнать больше</a></div>
+      <div class="micro">Простое подключение · Поддержка разных устройств · Гибкие тарифы</div>
+    </div>
+    <div class="visual">
+      <div class="orb"></div>
+      <div class="glass">
+        <div class="glass-top"><span>SECUREWAVE / CONNECTION</span><span class="status"><i class="pulse"></i> Защищено</span></div>
+        <div class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="#071522" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div class="connected">Вы под защитой</div><div class="sub">Ваше соединение готово к работе</div>
+        <div class="stats"><div class="stat"><b>256-bit</b><small>Шифрование*</small></div><div class="stat"><b>24/7</b><small>Доступность*</small></div><div class="stat"><b>1 клик</b><small>Подключение</small></div></div>
+      </div>
+      <div class="float one">✦ Приватность <b>в приоритете</b></div><div class="float two">⌁ Подключение <b>за секунды</b></div>
+    </div>
+  </div>
+
+  <section id="features"><div class="wrap">
+    <div class="section-head"><div class="kicker">Почему SecureWave</div><h2>Интернет, который работает на вас</h2><p>Всё необходимое для комфортного и более защищённого доступа к сети — в одном сервисе.</p></div>
+    <div class="features">
+      <article class="feature"><div class="ficon">◈</div><h3>Приватность каждый день</h3><p>Дополнительный уровень защиты трафика при подключении к интернету, в том числе через публичные Wi-Fi сети.</p></article>
+      <article class="feature"><div class="ficon">↗</div><h3>Удобно на разных устройствах</h3><p>Используйте VPN на смартфоне, планшете или компьютере. Подключение должно быть простым.</p></article>
+      <article class="feature"><div class="ficon">⌁</div><h3>Без сложных настроек</h3><p>Понятный интерфейс и быстрый старт помогут начать пользоваться сервисом без технических знаний.</p></article>
+    </div>
+  </div></section>
+
+  <section class="pricing" id="pricing"><div class="wrap">
+    <div class="section-head"><div class="kicker">Простые тарифы</div><h2>Выберите свой уровень свободы</h2><p>Подберите план под свои задачи. Никаких сложных условий.</p></div>
+    <div class="billing"><span>Оплата помесячно</span><div class="switch"><button class="active" data-mode="month">Месяц</button><button data-mode="year">Год</button></div><span class="save">−30% за год</span></div>
+    <div class="plans">
+      <article class="plan"><h3>Start</h3><p class="desc">Для личного использования и знакомства с сервисом.</p><div class="price" data-month="199 ₽" data-year="139 ₽">199 ₽<small> / мес.</small></div><div class="period">при оплате за месяц</div><ul><li>1 устройство</li><li>Защищённое подключение</li><li>Базовая поддержка</li><li>Отмена в любое время</li></ul><button class="btn secondary choose" data-plan="Start">Выбрать Start</button></article>
+      <article class="plan popular"><span class="tag">ПОПУЛЯРНЫЙ</span><h3>Plus</h3><p class="desc">Оптимальный баланс для повседневных задач.</p><div class="price" data-month="349 ₽" data-year="244 ₽">349 ₽<small> / мес.</small></div><div class="period">при оплате за месяц</div><ul><li>До 5 устройств</li><li>Защищённое подключение</li><li>Приоритетная поддержка</li><li>Все основные функции</li></ul><button class="btn choose" data-plan="Plus">Выбрать Plus</button></article>
+      <article class="plan"><h3>Pro</h3><p class="desc">Больше возможностей для активного использования.</p><div class="price" data-month="599 ₽" data-year="419 ₽">599 ₽<small> / мес.</small></div><div class="period">при оплате за месяц</div><ul><li>До 10 устройств</li><li>Защищённое подключение</li><li>Приоритетная поддержка</li><li>Расширенные возможности</li></ul><button class="btn secondary choose" data-plan="Pro">Выбрать Pro</button></article>
+    </div>
+    <div class="trust"><span>✓ Прозрачные тарифы</span><span>✓ Без скрытых платежей*</span><span>✓ Поддержка пользователей</span></div>
+    <p class="notice">* Цены, характеристики, лимиты и заявления на этой странице — демонстрационный контент. Укажите реальные параметры вашего VPN перед публикацией.</p>
+  </div></section>
+
+  <section class="referral" id="referral"><div class="wrap">
+    <div class="ref-card">
+      <div class="ref-copy">
+        <div class="kicker">Реферальная программа для авторов</div>
+        <h2>Снимай TikTok —<br><span>получай VPN бесплатно</span></h2>
+        <p>Расскажи о SecureWave в рекламном видео, опубликуй его в TikTok и получи месяц подписки за результат.</p>
+        <div class="ref-steps">
+          <div class="ref-step"><span class="step-num">01</span><span>Создай и опубликуй рекламное видео о SecureWave в TikTok.</span></div>
+          <div class="ref-step"><span class="step-num">02</span><span>Набери на этом видео <strong>10 000 просмотров или больше</strong>.</span></div>
+          <div class="ref-step"><span class="step-num">03</span><span>Отправь ссылку на ролик нам для проверки — после подтверждения получишь бесплатный месяц подписки.</span></div>
+        </div>
+        <a class="btn" href="mailto:hello@example.com?subject=SecureWave%20%7C%20TikTok%20%D0%B2%D0%B8%D0%B4%D0%B5%D0%BE">Отправить видео на проверку ↗</a>
+        <p class="ref-terms">Каждое отдельное рекламное видео, достигшее порога в 10 000 просмотров, приносит один бесплатный месяц подписки. Видео должно быть публичным и посвящённым SecureWave. Контакт hello@example.com — демонстрационный, замените его на свой адрес перед публикацией.</p>
+      </div>
+      <div class="ref-reward">
+        <div class="tiktok">♪</div>
+        <div class="views">10 000+</div>
+        <div class="views-label">просмотров одного видео</div>
+        <div class="reward-pill">+ 1 месяц VPN бесплатно</div>
+        <p class="ref-note">Одно подходящее видео = один бесплатный месяц подписки.<br>Больше успешных видео — больше месяцев.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap"><div class="cta"><div class="kicker">Готовы подключиться?</div><h2>Ваш безопасный интернет начинается здесь</h2><p>Выберите тариф и сделайте первый шаг к более приватному подключению.</p><a href="#pricing" class="btn">Посмотреть тарифы →</a></div></div></section>
+
+  <section id="faq"><div class="wrap"><div class="section-head"><div class="kicker">Есть вопросы?</div><h2>Коротко о главном</h2><p>Ответы на частые вопросы о сервисе.</p></div>
+    <div class="faq">
+      <div class="faq-item"><button class="faq-q">Что такое VPN и зачем он нужен?<span class="plus">+</span></button><div class="faq-a">VPN создаёт защищённый туннель между вашим устройством и VPN-сервером. Это помогает защитить трафик в недоверенных сетях и повысить приватность подключения.</div></div>
+      <div class="faq-item"><button class="faq-q">На каких устройствах можно пользоваться сервисом?<span class="plus">+</span></button><div class="faq-a">Это зависит от приложений и конфигураций, которые вы предоставите. Перед публикацией укажите поддерживаемые операционные системы и инструкции.</div></div>
+      <div class="faq-item"><button class="faq-q">Как оплатить подписку?<span class="plus">+</span></button><div class="faq-a">На этой демонстрационной версии оплата не подключена. Для запуска добавьте платёжный шлюз, серверную обработку заказов и автоматическую выдачу доступа.</div></div>
+      <div class="faq-item"><button class="faq-q">Можно ли отменить подписку?<span class="plus">+</span></button><div class="faq-a">Условия отмены нужно определить в вашей оферте и реализовать в личном кабинете или через службу поддержки.</div></div>
+    </div>
+  </div></section>
+</main>
+<footer><div class="wrap foot"><a class="brand" href="#"><span class="logo">S</span> securewave</a><span>© 2026 SecureWave. Все права защищены.</span><div class="footlinks"><a href="https://telegra.ph/Politika-konfidencialnosti-12-07-89" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a><a href="https://telegra.ph/Polzovatelskoe-soglashenie-12-07-64" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a><a href="https://t.me/dodoaef" target="_blank" rel="noopener noreferrer">Поддержка @dodoaef</a></div><p class="legal-note">Документы открываются на внешнем ресурсе и предоставлены администрацией. Их соответствие деятельности SecureWave необходимо проверить перед использованием.</p></div></footer>
+<script>
+  document.querySelectorAll('.switch button').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.switch button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const yearly=btn.dataset.mode==='year';
+    document.querySelectorAll('.price').forEach(el=>{el.innerHTML=(yearly?el.dataset.year:el.dataset.month)+'<small> / мес.</small>'});
+    document.querySelectorAll('.period').forEach(el=>el.textContent=yearly?'при оплате за год':'при оплате за месяц');
+  }));
+  document.querySelectorAll('.faq-q').forEach(btn=>btn.addEventListener('click',()=>btn.parentElement.classList.toggle('open')));
+  document.querySelectorAll('.choose').forEach(btn=>btn.addEventListener('click',()=>alert('Вы выбрали тариф '+btn.dataset.plan+'. Подключите платёжную систему и выдачу VPN-доступа, чтобы принимать реальные заказы.')));
+</script>
+</body></html>

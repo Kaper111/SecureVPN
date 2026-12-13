@@ -1,0 +1,7 @@
+{
+  "name": "securewave-telegram-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SecureWave Telegram bot and Mini App, deployed as Vercel Functions",
+  "engines": { "node": ">=20" }
+}
