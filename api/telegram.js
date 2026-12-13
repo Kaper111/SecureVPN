@@ -34,7 +34,7 @@ function mainKeyboard() {
         { text: '🎬 TikTok-бонусы', callback_data: 'referral' },
         { text: '❓ FAQ', callback_data: 'faq' },
       ],
-      [{ text: '📄 Политика', url: 'https://telegra.ph/Politika-konfidencialnosti-12-07-89' }, { text: '📑 Соглашение', url: 'https://telegra.ph/Polzovatelskoe-soglashenie-12-07-64' }],
+      [{ text: '📄 Политика (внеш.)', url: 'https://telegra.ph/Politika-konfidencialnosti-12-07-89' }, { text: '📑 Соглашение (внеш.)', url: 'https://telegra.ph/Polzovatelskoe-soglashenie-12-07-64' }],
       [{ text: '✉️ Поддержка', url: `https://t.me/${SUPPORT_USERNAME}` }],
     ],
   };
@@ -74,7 +74,7 @@ async function onMessage(token, message) {
   if (text.startsWith('/start')) {
     const name = escapeHtml(user.first_name || 'друг');
     return sendMessage(token, chatId,
-      `Привет, ${name}! 👋\n\nЭто <b>SecureWave</b> — твой центр управления VPN-сервисом. Здесь можно посмотреть тарифы, узнать о возможностях, открыть сайт прямо в Telegram и отправить TikTok-видео на проверку бонуса.\n\nВыбери действие ниже:`,
+      `Привет, ${name}! 👋\n\nЭто <b>SecureWave</b> — твой центр управления VPN-сервисом. Здесь можно посмотреть тарифы, узнать о возможностях, открыть сайт прямо в Telegram и отправить TikTok-видео на проверку бонуса.\n\nДокументы по ссылкам ниже — внешние материалы, предоставленные администрацией; их применимость к SecureWave необходимо проверить.\n\nВыбери действие ниже:`,
       mainKeyboard());
   }
 
