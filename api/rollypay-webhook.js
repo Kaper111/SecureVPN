@@ -1,8 +1,6 @@
 const crypto = require('crypto');
 const { neon } = require('@neondatabase/serverless');
 
-module.exports.config = { api: { bodyParser: false } };
-
 function database() {
   const connectionString = process.env.POSTGRES_URL || process.env.DATABASE_URL;
   if (!connectionString) throw new Error('Postgres database is not connected.');
@@ -253,3 +251,5 @@ module.exports = async function handler(req, res) {
     return res.status(500).send('Webhook processing failed');
   }
 };
+
+module.exports.config = { api: { bodyParser: false } };
