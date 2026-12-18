@@ -47,7 +47,7 @@ function homeHtml(firstName = '') {
     '<tg-button-row>' + linkButton('05 · ДОКУМЕНТЫ', 'documents') + linkButton('06 · ПОДДЕРЖКА', 'support') + '</tg-button-row>',
     '<hr/>',
     '<footer>SecureWave · Официальный бот сервиса<br>Тарифы и функции в текущей версии демонстрационные. Оплата и автоматическая выдача VPN-доступа пока не подключены.</footer>',
-  ].join('\\n');
+  ].join('\n');
 }
 
 function pageHtml(section) {
@@ -65,7 +65,7 @@ function pageHtml(section) {
       '<blockquote>Цены и состав тарифов на сайте — демонстрационные. Покупка, платёжная обработка и выдача VPN-доступа ещё не активированы.</blockquote>',
       '<tg-button-row align="center"><tg-button type="web_app" url="' + APP_URL + '#pricing">СМОТРЕТЬ НА САЙТЕ ↗</tg-button></tg-button-row>',
       backButton(),
-    ].join('\\n'),
+    ].join('\n'),
     about: [
       '<h2>О SECUREWAVE</h2>',
       '<p><i>Privacy first. Simple by design.</i></p>',
@@ -75,7 +75,7 @@ function pageHtml(section) {
       '<p>• Единый центр управления<br/>• Несколько вариантов подписки<br/>• Поддержка пользователей<br/>• Доступ к сервису через Telegram Mini App</p>',
       '<blockquote>Реальная VPN-инфраструктура, подключение серверов и автоматическая выдача конфигураций пока не запущены.</blockquote>',
       backButton(),
-    ].join('\\n'),
+    ].join('\n'),
     referral: [
       '<h2>TIKTOK · CREATOR PROGRAM</h2>',
       '<p><i>Создавай контент о SecureWave и получай бонусы.</i></p>',
@@ -87,7 +87,7 @@ function pageHtml(section) {
       '<blockquote>Проверка и начисление бонуса выполняются вручную. Автоматическое продление VPN-подписки пока не подключено.</blockquote>',
       '<tg-button-row align="center">' + linkButton('ОТПРАВИТЬ ВИДЕО ↗', 'submit_video') + '</tg-button-row>',
       backButton(),
-    ].join('\\n'),
+    ].join('\n'),
     faq: [
       '<h2>ЦЕНТР ПОМОЩИ</h2>',
       '<p><i>Коротко о главном.</i></p>',
@@ -101,7 +101,7 @@ function pageHtml(section) {
       '<h4>ГДЕ ПОЛУЧИТЬ ПОМОЩЬ?</h4>',
       '<p>Напишите в <a href="https://t.me/' + SUPPORT_USERNAME + '">@' + escapeHtml(SUPPORT_USERNAME) + '</a>.</p>',
       backButton(),
-    ].join('\\n'),
+    ].join('\n'),
     documents: [
       '<h2>ДОКУМЕНТЫ</h2>',
       '<p><i>Материалы, предоставленные администрацией.</i></p>',
@@ -110,7 +110,7 @@ function pageHtml(section) {
       '<p><b>02 · Пользовательское соглашение</b><br/><a href="' + AGREEMENT_URL + '">Открыть документ ↗</a></p>',
       '<blockquote>Это внешние документы. Их содержание и соответствие деятельности SecureWave необходимо проверить перед использованием.</blockquote>',
       backButton(),
-    ].join('\\n'),
+    ].join('\n'),
     support: [
       '<h2>ПОДДЕРЖКА</h2>',
       '<p><i>Мы на связи.</i></p>',
@@ -118,20 +118,20 @@ function pageHtml(section) {
       '<p>По вопросам работы бота и проекта напишите в службу поддержки.</p>',
       '<tg-button-row align="center"><tg-button type="url" url="https://t.me/' + SUPPORT_USERNAME + '">НАПИСАТЬ @' + escapeHtml(SUPPORT_USERNAME) + ' ↗</tg-button></tg-button-row>',
       backButton(),
-    ].join('\\n'),
+    ].join('\n'),
     submit_video: [
       '<h2>ОТПРАВКА ВИДЕО</h2>',
       '<p>Пришлите следующим сообщением <b>публичную ссылку на TikTok</b>.</p>',
       '<p>Проверьте, что видео посвящено SecureWave и набрало не менее 10 000 просмотров.</p>',
       '<blockquote>Заявка будет отправлена администратору на ручную проверку.</blockquote>',
       backButton(),
-    ].join('\\n'),
+    ].join('\n'),
     site: [
       '<h2>SECUREWAVE MINI APP</h2>',
       '<p>Откройте интерфейс сервиса прямо внутри Telegram.</p>',
       '<tg-button-row align="center"><tg-button type="web_app" url="' + APP_URL + '">ЗАПУСТИТЬ ПРИЛОЖЕНИЕ ↗</tg-button></tg-button-row>',
       backButton(),
-    ].join('\\n'),
+    ].join('\n'),
   };
   return pages[section] || pages.faq;
 }
@@ -163,7 +163,7 @@ async function sendBasicMessage(token, chatId, text, replyMarkup) {
     text,
     parse_mode: 'HTML',
     disable_web_page_preview: true,
-    reply_markup: replyMarkup,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
 }
 
@@ -191,7 +191,7 @@ async function onMessage(token, message) {
 
   if (text === '/myid') {
     return sendBasicMessage(token, chatId,
-      '<b>Ваш Telegram ID</b>\\n\\nUser ID: <code>' + user.id + '</code>\\nChat ID: <code>' + chatId + '</code>',
+      '<b>Ваш Telegram ID</b>\n\nUser ID: <code>' + user.id + '</code>\nChat ID: <code>' + chatId + '</code>',
       { inline_keyboard: [[{ text: '← Главное меню', callback_data: 'home' }]] });
   }
 
@@ -200,7 +200,7 @@ async function onMessage(token, message) {
       '<h2>КОМАНДЫ SECUREWAVE</h2>',
       '<p><code>/start</code> — главное меню<br/><code>/plans</code> — тарифы<br/><code>/referral</code> — TikTok-бонусы<br/><code>/faq</code> — центр помощи<br/><code>/site</code> — открыть Mini App<br/><code>/myid</code> — ваш Telegram ID</p>',
       backButton(),
-    ].join('\\n'));
+    ].join('\n'));
   }
 
   if (text === '/plans') return sendPremiumMessage(token, chatId, pageHtml('plans'));
@@ -215,7 +215,7 @@ async function onMessage(token, message) {
         '<h2>ПРИЁМ ЗАЯВОК</h2>',
         '<p>Отправка заявок временно не настроена. Попробуйте позже или обратитесь в <a href="https://t.me/' + SUPPORT_USERNAME + '">поддержку</a>.</p>',
         backButton(),
-      ].join('\\n'));
+      ].join('\n'));
     }
 
     const displayName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Без имени';
@@ -228,7 +228,7 @@ async function onMessage(token, message) {
       '<b>Видео:</b> ' + escapeHtml(text),
       '',
       '<i>Проверьте, что ролик публичный, посвящён SecureWave и набрал 10 000+ просмотров.</i>',
-    ].join('\\n');
+    ].join('\n');
 
     await sendBasicMessage(token, adminChatId, adminText, {
       inline_keyboard: [[
@@ -242,7 +242,7 @@ async function onMessage(token, message) {
       '<blockquote>Ссылка отправлена администратору на проверку.</blockquote>',
       '<p>После проверки вы получите уведомление. Начисление месяца пока выполняется вручную.</p>',
       backButton(),
-    ].join('\\n'));
+    ].join('\n'));
   }
 
   return sendPremiumMessage(token, chatId, [
@@ -250,7 +250,7 @@ async function onMessage(token, message) {
     '<p>Не удалось распознать команду.</p>',
     '<p>Используйте меню ниже или отправьте публичную ссылку на TikTok-видео для проверки бонуса.</p>',
     backButton(),
-  ].join('\\n'));
+  ].join('\n'));
 }
 
 async function onCallback(token, query) {
@@ -273,17 +273,17 @@ async function onCallback(token, query) {
         '<blockquote>Ваша заявка прошла проверку.</blockquote>',
         '<p>За видео полагается один бесплатный месяц. Администратор должен вручную продлить срок в VPN-панели.</p>',
         backButton(),
-      ].join('\\n'));
+      ].join('\n'));
       return sendBasicMessage(token, query.message.chat.id,
         '<b>Заявка подтверждена.</b> Не забудьте вручную начислить 1 месяц в панели VPN.',
-        { inline_keyboard: [] });
+        undefined);
     }
 
     await sendPremiumMessage(token, targetUserId, [
       '<h2>РЕЗУЛЬТАТ ПРОВЕРКИ</h2>',
       '<p>К сожалению, видео не прошло проверку. Убедитесь, что оно публичное, посвящено SecureWave и набрало не менее 10 000 просмотров.</p>',
       backButton(),
-    ].join('\\n'));
+    ].join('\n'));
     return sendBasicMessage(token, query.message.chat.id,
       '<b>Заявка отклонена.</b>',
       { inline_keyboard: [] });
