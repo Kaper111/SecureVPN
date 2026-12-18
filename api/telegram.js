@@ -196,8 +196,10 @@ async function ensurePaymentsSchema(sql) {
     is_test BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     paid_at TIMESTAMPTZ,
-    notified_at TIMESTAMPTZ
+    notified_at TIMESTAMPTZ,
+    notified_status TEXT
   )`;
+  await sql`ALTER TABLE securewave_orders ADD COLUMN IF NOT EXISTS notified_status TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS securewave_subscriptions (
     user_id TEXT PRIMARY KEY,
     plan_id TEXT NOT NULL,
