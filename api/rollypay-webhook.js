@@ -20,8 +20,10 @@ async function ensureSchema(sql) {
     is_test BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     paid_at TIMESTAMPTZ,
-    notified_at TIMESTAMPTZ
+    notified_at TIMESTAMPTZ,
+    notified_status TEXT
   )`;
+  await sql`ALTER TABLE securewave_orders ADD COLUMN IF NOT EXISTS notified_status TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS securewave_subscriptions (
     user_id TEXT PRIMARY KEY,
     plan_id TEXT NOT NULL,
@@ -218,7 +220,7 @@ module.exports = async function handler(req, res) {
 
     const latestRows = await sql`SELECT * FROM securewave_orders WHERE order_id = ${order.order_id} LIMIT 1`;
     const latest = latestRows[0];
-    if (latest && !latest.notified_at) {
+    if (latest && latest.notified_status !== latest.status) {
       let message;
       if (latest.status === 'paid_test') {
         message = '<b>SECUREWAVE · ТЕСТОВАЯ ОПЛАТА ПОДТВЕРЖДЕНА</b>\n\nТестовый платёж прошёл. Реальные деньги не списаны, VPN-подписка не активирована. Это проверка связи с RollyPay.';
@@ -241,8 +243,8 @@ module.exports = async function handler(req, res) {
           latest.status + '</b>. Вы можете вернуться в бота и создать новый счёт.';
       }
       await sendTelegramMessage(latest.user_id, message);
-      await sql`UPDATE securewave_orders SET notified_at = NOW()
-        WHERE order_id = ${latest.order_id} AND notified_at IS NULL`;
+      await sql`UPDATE securewave_orders SET notified_at = NOW(), notified_status = ${latest.status}
+        WHERE order_id = ${latest.order_id} AND notified_status IS DISTINCT FROM ${latest.status}`;
     }
 
     return res.status(200).send('OK');
