@@ -366,10 +366,10 @@ async function onCallback(token, query) {
     try {
       const payment = await createRollyPayPayment(query.from.id, planId);
       const note = payment.test
-        ? '\\n\\n<i>Тестовый режим: реальные деньги не списываются.</i>'
+        ? '\n\n<i>Тестовый режим: реальные деньги не списываются.</i>'
         : '';
       return sendBasicMessage(token, query.message.chat.id,
-        '<b>SECUREWAVE · ' + plan.label + '</b>\\n\\nК оплате: <b>' + plan.amount + ' ₽</b>\\nСрок: 30 дней\\nНомер заказа: <code>' + escapeHtml(payment.order_id) + '</code>' + note,
+        '<b>SECUREWAVE · ' + plan.label + '</b>\n\nК оплате: <b>' + plan.amount + ' ₽</b>\nСрок: 30 дней\nНомер заказа: <code>' + escapeHtml(payment.order_id) + '</code>' + note,
         { inline_keyboard: [
           [{ text: 'ОПЛАТИТЬ ↗', url: payment.pay_url }],
           [{ text: '← К ТАРИФАМ', callback_data: 'plans' }],
@@ -377,7 +377,7 @@ async function onCallback(token, query) {
     } catch (error) {
       console.error('RollyPay payment creation error:', error.message);
       return sendBasicMessage(token, query.message.chat.id,
-        '<b>Не удалось создать счёт</b>\\n\\nПлатёжная часть ещё не завершила настройку. Напишите в поддержку <a href="https://t.me/' + SUPPORT_USERNAME + '">@' + escapeHtml(SUPPORT_USERNAME) + '</a>.',
+        '<b>Не удалось создать счёт</b>\n\nПлатёжная часть ещё не завершила настройку. Напишите в поддержку <a href="https://t.me/' + SUPPORT_USERNAME + '">@' + escapeHtml(SUPPORT_USERNAME) + '</a>.',
         { inline_keyboard: [[{ text: '← К ТАРИФАМ', callback_data: 'plans' }]] });
     }
   }
