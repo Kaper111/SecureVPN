@@ -6,9 +6,8 @@
   <meta name="description" content="SecureWave — быстрый и защищённый VPN для ваших устройств.">
   <title>SecureWave — VPN без границ</title>
   <meta name="theme-color" content="#080d18">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=3">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="/securewave-icon.png?v=4">
+  <link rel="apple-touch-icon" href="/securewave-icon.png?v=4">
   <link rel="manifest" href="/site.webmanifest?v=3">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +20,7 @@
     a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 44px));margin:auto}
     header{height:82px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:rgba(8,13,24,.72);backdrop-filter:blur(18px);position:sticky;top:0;z-index:10}
     nav{display:flex;align-items:center;justify-content:space-between;width:100%}.brand{display:flex;align-items:center;gap:11px;font:800 21px Manrope,sans-serif;letter-spacing:-.7px}
-    .logo{width:35px;height:35px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),#6688ff);display:grid;place-items:center;color:#07121e;font-weight:900;box-shadow:0 5px 24px #58e1d144}
+    .logo{width:35px;height:35px;border-radius:11px;object-fit:cover;display:block;box-shadow:0 5px 24px #58e1d144}
     .navlinks{display:flex;gap:32px;color:var(--muted);font-size:14px}.navlinks a:hover{color:white}.navright{display:flex;align-items:center;gap:20px}
     .login{font-size:14px;color:#dce5f4}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 19px;border-radius:12px;background:linear-gradient(110deg,var(--cyan),#83a2ff);color:#07131e;font-weight:800;font-size:14px;border:0;cursor:pointer;box-shadow:0 8px 28px #58e1d12b;transition:.2s}
     .btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px #58e1d14a}.btn.secondary{background:rgba(255,255,255,.06);border:1px solid var(--line);color:white;box-shadow:none}
@@ -56,7 +55,7 @@
 <body>
 <header>
   <div class="wrap"><nav>
-    <a class="brand" href="#"><span class="logo">S</span> securewave</a>
+    <a class="brand" href="#"><img class="logo" src="/securewave-icon.png?v=4" alt="SecureWave"> securewave</a>
     <div class="navlinks"><a href="#features">Преимущества</a><a href="#pricing">Тарифы</a><a href="#referral">Реферальная программа</a><a href="#faq">FAQ</a></div>
     <div class="navright"><a class="login" href="#pricing">Личный кабинет</a><a class="btn" href="#pricing">Выбрать тариф <span>↗</span></a></div>
   </nav></div>
@@ -138,7 +137,7 @@
     </div>
   </div></section>
 </main>
-<footer><div class="wrap foot"><a class="brand" href="#"><span class="logo">S</span> securewave</a><span>© 2026 SecureWave. Все права защищены.</span><div class="footlinks"><a href="https://telegra.ph/Politika-konfidencialnosti-12-07-89" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a><a href="https://telegra.ph/Polzovatelskoe-soglashenie-12-07-64" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a><a href="https://t.me/dodoaef" target="_blank" rel="noopener noreferrer">Поддержка @dodoaef</a></div><p class="legal-note">Документы открываются на внешнем ресурсе и предоставлены администрацией. Их соответствие деятельности SecureWave необходимо проверить перед использованием.</p></div></footer>
+<footer><div class="wrap foot"><a class="brand" href="#"><img class="logo" src="/securewave-icon.png?v=4" alt="SecureWave"> securewave</a><span>© 2026 SecureWave. Все права защищены.</span><div class="footlinks"><a href="https://telegra.ph/Politika-konfidencialnosti-12-07-89" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a><a href="https://telegra.ph/Polzovatelskoe-soglashenie-12-07-64" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a><a href="https://t.me/dodoaef" target="_blank" rel="noopener noreferrer">Поддержка @dodoaef</a></div><p class="legal-note">Документы открываются на внешнем ресурсе и предоставлены администрацией. Их соответствие деятельности SecureWave необходимо проверить перед использованием.</p></div></footer>
 <script>
   document.querySelectorAll('.switch button').forEach(btn=>btn.addEventListener('click',()=>{
     document.querySelectorAll('.switch button').forEach(b=>b.classList.remove('active'));
