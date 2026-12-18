@@ -1,3 +1,11 @@
+const crypto = require('crypto');
+const { neon } = require('@neondatabase/serverless');
+
+const PLANS = {
+  start: { label: 'START', amount: '199.00', durationDays: 30 },
+  plus: { label: 'PLUS', amount: '349.00', durationDays: 30 },
+  pro: { label: 'PRO', amount: '599.00', durationDays: 30 },
+};
 const APP_URL = process.env.WEB_APP_URL || 'https://securewave-vpn-site.vercel.app';
 const SUPPORT_USERNAME = String(process.env.SUPPORT_USERNAME || 'dodoaef').replace(/^@/, '').trim() || 'dodoaef';
 const PRIVACY_URL = 'https://telegra.ph/Politika-konfidencialnosti-12-07-89';
@@ -62,7 +70,9 @@ function pageHtml(section) {
       '<p><b>349 ₽ / месяц</b><br/>До 5 устройств · оптимальный вариант на каждый день.</p>',
       '<h3>03 · PRO</h3>',
       '<p><b>599 ₽ / месяц</b><br/>До 10 устройств · расширенные возможности.</p>',
-      '<blockquote>Цены и состав тарифов на сайте — демонстрационные. Покупка, платёжная обработка и выдача VPN-доступа ещё не активированы.</blockquote>',
+      '<blockquote>Оплата подключена в тестовом режиме: тестовый счёт не списывает реальные деньги и не активирует VPN-доступ.</blockquote>',
+      '<tg-button-row>' + linkButton('ОПЛАТИТЬ START ↗', 'buy:start') + linkButton('ОПЛАТИТЬ PLUS ↗', 'buy:plus') + '</tg-button-row>',
+      '<tg-button-row align="center">' + linkButton('ОПЛАТИТЬ PRO ↗', 'buy:pro') + '</tg-button-row>',
       '<tg-button-row align="center"><tg-button type="web_app" url="' + APP_URL + '#pricing">СМОТРЕТЬ НА САЙТЕ ↗</tg-button></tg-button-row>',
       backButton(),
     ].join('\n'),
@@ -167,6 +177,96 @@ async function sendBasicMessage(token, chatId, text, replyMarkup) {
   });
 }
 
+function paymentsDb() {
+  const connectionString = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+  if (!connectionString) throw new Error('Database is not connected. Connect Neon Postgres to the Vercel project first.');
+  return neon(connectionString);
+}
+
+async function ensurePaymentsSchema(sql) {
+  await sql`CREATE TABLE IF NOT EXISTS securewave_orders (
+    order_id TEXT PRIMARY KEY,
+    payment_id TEXT UNIQUE,
+    user_id TEXT NOT NULL,
+    plan_id TEXT NOT NULL,
+    amount NUMERIC(12,2) NOT NULL,
+    currency TEXT NOT NULL,
+    duration_days INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'created',
+    is_test BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    paid_at TIMESTAMPTZ,
+    notified_at TIMESTAMPTZ
+  )`;
+  await sql`CREATE TABLE IF NOT EXISTS securewave_subscriptions (
+    user_id TEXT PRIMARY KEY,
+    plan_id TEXT NOT NULL,
+    duration_days INTEGER NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`;
+}
+
+async function createRollyPayPayment(userId, planId) {
+  const apiKey = process.env.ROLLYPAY_API_KEY;
+  if (!apiKey) throw new Error('Missing ROLLYPAY_API_KEY in Vercel environment variables.');
+  const sql = paymentsDb();
+  await ensurePaymentsSchema(sql);
+
+  const plan = PLANS[planId];
+  if (!plan) throw new Error('Unknown tariff.');
+  const test = String(process.env.ROLLYPAY_TEST_MODE || 'true').toLowerCase() !== 'false';
+  const orderId = 'sw_' + crypto.randomUUID().replace(/-/g, '');
+
+  await sql`INSERT INTO securewave_orders
+    (order_id, user_id, plan_id, amount, currency, duration_days, status, is_test)
+    VALUES (${orderId}, ${String(userId)}, ${planId}, ${plan.amount}, 'RUB', ${plan.durationDays}, 'creating', ${test})`;
+
+  try {
+    const response = await fetch('https://rollypay.io/api/v1/payments', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'X-API-Key': apiKey,
+        'X-Nonce': crypto.randomUUID(),
+      },
+      body: JSON.stringify({
+        amount: plan.amount,
+        payment_currency: 'RUB',
+        order_id: orderId,
+        customer_id: 'tg_' + String(userId),
+        description: 'SecureWave ' + plan.label + ' — 30 days',
+        success_redirect_url: APP_URL + '?payment=success',
+        fail_redirect_url: APP_URL + '?payment=cancelled',
+        test,
+        metadata: {
+          telegram_user_id: String(userId),
+          plan_id: planId,
+          duration_days: plan.durationDays,
+        },
+      }),
+    });
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.pay_url || !result.payment_id) {
+      throw new Error(result.message || result.error || 'RollyPay did not return a payment link.');
+    }
+    const payUrl = new URL(result.pay_url);
+    if (payUrl.protocol !== 'https:' || payUrl.hostname !== 'pay.rollypay.io') {
+      throw new Error('RollyPay returned an unexpected payment URL.');
+    }
+
+    await sql`UPDATE securewave_orders
+      SET payment_id = ${result.payment_id}, status = ${result.status || 'created'}
+      WHERE order_id = ${orderId}`;
+
+    return { ...result, plan, test };
+  } catch (error) {
+    await sql`UPDATE securewave_orders SET status = 'create_failed' WHERE order_id = ${orderId}`;
+    throw error;
+  }
+}
+
 async function answerCallback(token, callbackId, text = '') {
   return telegram(token, 'answerCallbackQuery', {
     callback_query_id: callbackId,
@@ -257,6 +357,30 @@ async function onCallback(token, query) {
   const data = query.data || '';
   const fromId = String(query.from.id);
   const adminUserId = process.env.ADMIN_USER_ID;
+
+  if (data.startsWith('buy:')) {
+    const planId = data.slice(4);
+    const plan = PLANS[planId];
+    await answerCallback(token, query.id, plan ? 'Создаю платёжную ссылку…' : 'Неизвестный тариф');
+    if (!plan) return;
+    try {
+      const payment = await createRollyPayPayment(query.from.id, planId);
+      const note = payment.test
+        ? '\\n\\n<i>Тестовый режим: реальные деньги не списываются.</i>'
+        : '';
+      return sendBasicMessage(token, query.message.chat.id,
+        '<b>SECUREWAVE · ' + plan.label + '</b>\\n\\nК оплате: <b>' + plan.amount + ' ₽</b>\\nСрок: 30 дней\\nНомер заказа: <code>' + escapeHtml(payment.order_id) + '</code>' + note,
+        { inline_keyboard: [
+          [{ text: 'ОПЛАТИТЬ ↗', url: payment.pay_url }],
+          [{ text: '← К ТАРИФАМ', callback_data: 'plans' }],
+        ] });
+    } catch (error) {
+      console.error('RollyPay payment creation error:', error.message);
+      return sendBasicMessage(token, query.message.chat.id,
+        '<b>Не удалось создать счёт</b>\\n\\nПлатёжная часть ещё не завершила настройку. Напишите в поддержку <a href="https://t.me/' + SUPPORT_USERNAME + '">@' + escapeHtml(SUPPORT_USERNAME) + '</a>.',
+        { inline_keyboard: [[{ text: '← К ТАРИФАМ', callback_data: 'plans' }]] });
+    }
+  }
 
   if (data.startsWith('approve:') || data.startsWith('reject:')) {
     if (!adminUserId || fromId !== String(adminUserId)) {
